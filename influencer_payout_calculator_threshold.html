@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Influencer Payout Calculator</title>
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --text:#e5e7eb;
+      --accent:#6366f1; --accent-2:#22d3ee; --good:#10b981; --bad:#ef4444; --warn:#f59e0b;
+      --ring: 0 0 0 2px rgba(99,102,241,.35);
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+      background:linear-gradient(180deg,#0b1220 0%,#0f172a 100%); color:var(--text); padding:24px;}
+    .wrap{max-width:980px;margin:0 auto;} header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+    h1{font-size:20px;margin:0;letter-spacing:.3px}
+    .card{background:rgba(17,24,39,.6);border:1px solid rgba(148,163,184,.15);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+    .grid{display:grid;gap:14px} @media(min-width:860px){.grid-cols-2{grid-template-columns:1fr 1fr}}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input[type="text"],input[type="number"]{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:#0b1220;color:var(--text);outline:none}
+    input[type="number"]:focus,input[type="text"]:focus{box-shadow:var(--ring);border-color:rgba(99,102,241,.5)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .help{font-size:12px;color:var(--muted);margin-top:4px}
+    .btn{appearance:none;border:0;padding:10px 14px;border-radius:12px;color:white;cursor:pointer;background:linear-gradient(90deg,var(--accent),var(--accent-2));font-weight:600}
+    .btn.secondary{background:#1f2937}.btn:disabled{opacity:.6;cursor:not-allowed}
+    .stack{display:flex;flex-wrap:wrap;gap:10px}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+    .kpi{display:flex;align-items:baseline;justify-content:space-between;padding:10px 12px;border:1px dashed rgba(148,163,184,.25);border-radius:12px}
+    .kpi .label{color:var(--muted);font-size:12px}.kpi .value{font-size:18px;font-weight:700}
+    details{border-top:1px solid rgba(148,163,184,.15);padding-top:10px;margin-top:10px}
+    summary{cursor:pointer;color:var(--muted)} footer{margin-top:18px;font-size:12px;color:var(--muted)}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:#0b1220;border:1px solid rgba(148,163,184,.25)}
+    .notice{padding:10px 12px;border-radius:12px;background:#0b1220;border:1px solid rgba(245,158,11,.35);color:#fde68a}
+    .title{display:flex;gap:8px;align-items:center}.title .dot{width:10px;height:10px;border-radius:999px;background:var(--accent)}
+    .small{font-size:12px}.badge{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.25);color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title"><span class="dot"></span><h1>Influencer Payout Calculator</h1></div>
+      <span class="pill small">Embeddable • With Sales Threshold</span>
+    </header>
+
+    <div class="grid grid-cols-2">
+      <section class="card">
+        <h2 style="margin:0 0 6px 0;font-size:16px">Inputs</h2>
+        <div class="grid">
+          <div class="row">
+            <div><label>Influencer name</label><input id="name" type="text" placeholder="e.g., Karen Sandiego"/></div>
+            <div><label>Period</label><input id="period" type="text" placeholder="e.g., Aug 2025"/></div>
+          </div>
+          <div class="row">
+            <div><label>Attributed Sales (USD)</label><input id="sales" type="number" min="0" step="0.01"/></div>
+            <div><label>Sales Threshold (USD)</label><input id="floor" type="number" min="0" step="0.01"/><div class="help">No commission below this.</div></div>
+          </div>
+          <div class="row">
+            <div><label>Commission Rate (%)</label><input id="rate" type="number" min="0" step="0.01"/></div>
+            <div><label>Fixed Payment (USD)</label><input id="fixed" type="number" min="0" step="0.01"/></div>
+          </div>
+          <div class="row">
+            <div><label>Bonuses (USD)</label><input id="bonus" type="number" min="0" step="0.01" value="0"/></div>
+            <div><label>Deductions (USD)</label><input id="deduct" type="number" min="0" step="0.01" value="0"/></div>
+          </div>
+          <div class="row">
+            <div><label>Starting Balance (USD)</label><input id="balanceStart" type="number" min="0" step="0.01"/></div>
+            <div><label>Commission Cap (opt)</label><input id="cap" type="number" min="0" step="0.01"/></div>
+          </div>
+          <div class="row">
+            <div><label>Min Guarantee (opt)</label><input id="minGuarantee" type="number" min="0" step="0.01"/></div>
+          </div>
+          <div class="stack"><button class="btn" onclick="calc()">Calculate</button><button class="btn secondary" onclick="resetForm()">Reset</button></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 6px 0;font-size:16px">Results</h2>
+        <div class="grid">
+          <div class="kpi"><div class="label">Commissionable Sales</div><div id="kCommSales" class="value mono">$0.00</div></div>
+          <div class="kpi"><div class="label">Commission</div><div id="kCommission" class="value mono">$0.00</div></div>
+          <div class="kpi"><div class="label">Gross Earnings</div><div id="kGross" class="value mono">$0.00</div></div>
+          <div class="kpi"><div class="label">Applied to Balance</div><div id="kApplied" class="value mono">$0.00</div></div>
+          <div class="kpi"><div class="label">Net Payout</div><div id="kPayout" class="value mono">$0.00</div></div>
+          <div class="kpi"><div class="label">Ending Balance</div><div id="kEndBal" class="value mono">$0.00</div></div>
+        </div>
+        <div class="notice small">Commission only applies to sales above the threshold.</div>
+      </section>
+    </div>
+    <footer><div class="small"><span class="badge">Embed</span> Use /embed in Notion with your GitHub Pages URL.</div></footer>
+  </div>
+  <script>
+    function toNum(id){const v=document.getElementById(id).value.trim();if(v==='')return 0;const n=Number(v);return isFinite(n)?n:0;}
+    function fmt(n){return n.toLocaleString(undefined,{style:'currency',currency:'USD'});}
+    function resetForm(){document.querySelectorAll('input').forEach(el=>el.value='');['kCommSales','kCommission','kGross','kApplied','kPayout','kEndBal'].forEach(id=>document.getElementById(id).textContent='$0.00');}
+    function calc(){
+      const sales=toNum('sales'), floor=toNum('floor'), rate=toNum('rate'), fixed=toNum('fixed'), bonus=toNum('bonus'), deduct=toNum('deduct'), bal=toNum('balanceStart'), cap=toNum('cap'), minG=toNum('minGuarantee');
+      let commSales=Math.max(0,sales-floor);
+      let commission=commSales*rate/100;
+      if(cap>0) commission=Math.min(commission,cap);
+      let gross=fixed+commission+bonus-deduct;
+      if(minG>0) gross=Math.max(gross,minG);
+      let applied=Math.min(gross,bal);
+      let payout=Math.max(0,gross-bal);
+      let endBal=Math.max(0,bal-gross);
+      document.getElementById('kCommSales').textContent=fmt(commSales);
+      document.getElementById('kCommission').textContent=fmt(commission);
+      document.getElementById('kGross').textContent=fmt(gross);
+      document.getElementById('kApplied').textContent=fmt(applied);
+      document.getElementById('kPayout').textContent=fmt(payout);
+      document.getElementById('kEndBal').textContent=fmt(endBal);
+    }
+  </script>
+</body>
+</html>
